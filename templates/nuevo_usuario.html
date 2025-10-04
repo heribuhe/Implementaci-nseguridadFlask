@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Agregar usuario{% endblock %}
+{% block contenido %}
+<div class="container mt-5">
+    <h3 class="text-center mb-4">Agregar usuario</h3>
+
+    <!-- ALERTAS -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('nuevo_usuario') }}" method="post">
+        <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre</label>
+            <input required type="text" class="form-control" id="nombre" name="nombre" placeholder="Nombre">
+        </div>
+
+        <div class="mb-3">
+            <label for="apellido" class="form-label">Apellido</label>
+            <input required type="text" class="form-control" id="apellido" name="apellido" placeholder="Apellido">
+        </div>
+
+        <div class="mb-3">
+            <label for="carrera" class="form-label">Carrera</label>
+            <input required type="text" class="form-control" id="carrera" name="carrera" placeholder="Carrera">
+        </div>
+
+        <div class="mb-3">
+            <label for="correo" class="form-label">Correo</label>
+            <input required type="email" class="form-control" id="correo" name="correo" placeholder="Correo electrónico">
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-label">Contraseña</label>
+            <input required type="password" class="form-control" id="password" name="password" placeholder="Contraseña">
+        </div>
+
+        <div class="mb-3">
+            <label for="estatus" class="form-label">Estatus</label>
+            <select required class="form-select" id="estatus" name="estatus">
+                <option value="">Selecciona un estatus</option>
+                <option value="alumno">Alumno</option>
+                <option value="vendedor">Vendedor</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-success mt-3">Guardar</button>
+        <a href="{{ url_for('listar_usuarios') }}" class="btn btn-primary mt-3">Volver</a>
+    </form>
+</div>
+{% endblock %}

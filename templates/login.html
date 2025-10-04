@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+
+{% block titulo %} Juegos {% endblock %}
+{% block contenido %}
+
+    <div class="container text-center">
+        <h1>Login</h1>
+        <form action="login-acce" method="post" novalidate>
+     {{ form.hidden_tag() }}
+        
+
+    {% if msg %}
+      <div class="alert alert-danger">{{ msg }}</div>
+    {% endif %}
+
+    <div class="mb-3">
+        {{ form.usuario.label }}
+        {{ form.usuario(class="form-control", placeholder="Usuario") }}
+    </div>
+
+    <div class="mb-3">
+        {{ form.password.label }}
+        {{ form.password(class="form-control", placeholder="Contraseña") }}
+    </div>
+
+    {{ form.submit(class="btn btn-primary") }}
+        </form>
+
+    {% if msg %}
+        <div class="alert alert-danger mt-3">{{ msg }}</div>
+    {% endif %}
+    
+
+        <br>
+        <br>
+
+        <div class="card text-center">
+            <div class="card-header">
+                ¿Quienes somos?
+
+            </div>
+            <div class="card-body">
+                <h2 class="card-title">Comunidad Cuvalles</h2>
+                <p class="card-text">Somos una comunidad univeritaria con altos valores, Queremos que tu como universitario te sientas comodo en tu instancia por eso hemos desarollamos una plataforma para poder interactuar entre los a alumnos  </p>
+                <a href="#" class="btn btn-primary">Descubre mas</a>
+            </div>
+            <div class="card-footer text-body-secondary">
+                Comunidad Cuvalles © 2024
+
+            </div>
+            
+
+        </div>
+        <br>
+            <br>
+
+
+        {% if error %}
+            <div class="alert alert-danger mt-3">{{ error }}</div>
+        {% endif %}
+
+{% endblock %}
+
