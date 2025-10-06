@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block titulo %}registro{% endblock %}
+{% block contenido %}
+    <div class="container text-center">
+        <h1>Registro</h1>
+        <form action="registro" method="post" novalidate>
+     {{ formre.hidden_tag() }}
+
+
+       {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+
+
+        {% if msg %}
+            <div class="alert alert-danger">{{ msg }}</div>
+        {% endif %}
+
+
+    <div class="mb-3">
+        {{ formre.name.label }}
+        {{ formre.name(class="form-control", placeholder="Nombre de usuario") }}
+        {% if formre.name.errors %}
+            <div class="text-danger">
+                {% for error in formre.name.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    
+  <div class="mb-3">
+
+        {{formre.apellido.label}}
+        {{formre.apellido(class="form-control", placeholder="Apellido")}}
+        {% if formre.apellido.errors %}
+            <div class="text-danger">
+                {% for error in formre.apellido.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+
+
+    <div class="mb-3">
+        {{ formre.email.label }}
+        {{ formre.email(class="form-control", placeholder="Correo electrónico") }}
+
+        {% if formre.email.errors %}
+            <div class="text-danger">
+                {% for error in formre.email.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+    </div>
+    <div class="mb-3">
+        {{ formre.password.label }}
+        {{ formre.password(class="form-control", placeholder="Contraseña") }}
+        {% if formre.password.errors %}
+            <div class="text-danger">
+                {% for error in formre.password.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>  
+
+  
+
+    <div class="mb-3">
+        {{formre.carrera.label}}
+        {{formre.carrera(class="form-control", placeholder="Carrera")}}
+        {% if formre.carrera.errors %}
+            <div class="text-danger">
+                {% for error in formre.carrera.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+
+    </div>
+
+
+    <div class="mb-3">
+        {{formre.estatus.label}}
+        {{formre.estatus(class="form-control", placeholder="Estatus")}}
+        {% if formre.estatus.errors %}
+            <div class="text-danger">
+                {% for error in formre.estatus.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+
+    {{ formre.submit(class="btn btn-primary") }}
+
+    
+
+    </form>
+       
+
+{% endblock %}

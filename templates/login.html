@@ -17,19 +17,35 @@
     <div class="mb-3">
         {{ form.usuario.label }}
         {{ form.usuario(class="form-control", placeholder="Usuario") }}
+
+        {% if form.usuario.errors %}
+            <div class="text-danger">
+                {% for error in form.usuario.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 
     <div class="mb-3">
         {{ form.password.label }}
         {{ form.password(class="form-control", placeholder="Contraseña") }}
+
+        {% if form.password.errors %}
+            <div class="text-danger">
+                {% for error in form.password.errors %}
+                    <span>{{ error }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
     </div>
 
     {{ form.submit(class="btn btn-primary") }}
         </form>
+        <br>
 
-    {% if msg %}
-        <div class="alert alert-danger mt-3">{{ msg }}</div>
-    {% endif %}
+        <a href="{{ url_for('nuevo_usuario1') }}" class="btn btn-secondary">Registrarse</a>
+
     
 
         <br>

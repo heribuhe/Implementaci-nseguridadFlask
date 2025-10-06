@@ -1,16 +1,24 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash
-from flask_mysqldb import MySQL, MySQLdb
-from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField
-from wtforms.validators import DataRequired, Email, Length
+from flask import Flask, render_template, redirect, url_for, flash, session
+from flask_wtf.csrf import CSRFProtect
+from flask_mysqldb import MySQL
+from werkzeug.security import check_password_hash
+from forms import loginForm  # Importas tu clase del formulario
+import MySQLdb.cursors
+from flask import request
 from werkzeug.security import generate_password_hash, check_password_hash
 from controlador import insertar_usuario, obtener_usuarios, obtener_usuario_por_id, actualizar_usuario, eliminar_usuario
 from models import bd
-import MySQLdb.cursors
 
-from form import loginForm, registroForm
+from forms import loginForm
+from formregistro import registroForm
 
 app = Flask(__name__)
+
+
+
+csrf = CSRFProtect(app)
+
+
 app.config['SECRET_KEY'] = '23Febreroo'
 app.config['SESSION_COOKIE_SECURE'] = True
 app.config['REMEMBER_COOKIE_HTTPSONLY'] = True
@@ -29,9 +37,11 @@ app.config['MYSQL_DB'] = 'orco'
 mysql = MySQL(app)
 
 
+
 @app.route("/")
 def home():
-    return render_template("login.html", )
+    form = loginForm()
+    return render_template("login.html", form=form)
 
 
 @app.route("/panel")
@@ -40,25 +50,80 @@ def panel():
 
 
 
+
+
+
 @app.route("/login-acce", methods=["GET", "POST"])
 def login():
     form = loginForm()
-    if form.validate_on_submit():
+    msg = None  # Mensaje opcional
+
+    if form.validate_on_submit(): 
         usuario = form.usuario.data
         password = form.password.data
+
         cur = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
-        cur.execute("SELECT * FROM usuarios WHERE nombre = %s ", (usuario,))
+        cur.execute("SELECT * FROM usuarios WHERE nombre = %s", (usuario,))
         account = cur.fetchone()
         cur.close()
+
         if account and check_password_hash(account['password'], password):
             session['loggedin'] = True
             session['id'] = account['id']
             session["nombre"] = account['nombre']
             return redirect(url_for('listar_usuarios'))
         else:
-            return render_template('login.html', msg="Usuario o Contraseña Incorrecta", form=form)
+            msg = 'Usuario o contraseña incorrectos'
+    return render_template("login.html", form=form, msg=msg)
+
+
+@app.route('/nuevo_usuario1', methods=['GET', 'POST'])
+def nuevo_usuario1():
+    formre = registroForm()
+    return render_template('registro.html', formre=formre)
+
+
+
+@app.route('/registro', methods=['GET', 'POST'])
+def registro():
+    formre = registroForm()
+    msg = None
+    if formre.validate_on_submit():
+        name = formre.name.data
+        password = formre.password.data
+        correo = formre.email.data
+
+        # Validar que el correo no esté duplicado en la base de datos
+        cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
+        cursor.execute('SELECT * FROM usuarios WHERE correo = %s', (correo,))
+        correo_existente = cursor.fetchone()
+        if correo_existente:
+            flash('El correo ya está registrado', 'danger')
+            return render_template('registro.html', formre=formre, msg=msg)
+        apellido = formre.apellido.data
+        carrera = formre.carrera.data
+        estado = formre.estatus.data
+
+        password_hash = generate_password_hash(password)
+
+        cursor = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
+        cursor.execute('SELECT * FROM usuarios WHERE nombre = %s', (name,))
+        existing = cursor.fetchone()
+
+        if existing: 
+            flash('El usuario ya existe', 'danger')
+        else:
+            cursor.execute('INSERT INTO usuarios (nombre, apellido, carrera, correo, password, estatus) VALUES (%s, %s, %s, %s, %s, %s)',
+                           (name, apellido, carrera, correo, password_hash, estado))
+            mysql.connection.commit()
+            flash('Usuario registrado correctamente', 'success')
+            return redirect(url_for('registro'))
+
+    return render_template('registro.html', formre=formre, msg=msg)
         
-    return render_template("login.html", form=form)
+
+
+
 # Rutas para usuarios
 
 # Listar todos los usuarios
